@@ -1,0 +1,53 @@
+# 여권 OCR 설정
+document_type: passport
+
+# 추출할 필드
+fields:
+  - name: 성
+    key: surname
+    type: string
+  - name: 이름
+    key: given_name
+    type: string
+  - name: 여권번호
+    key: passport_number
+    type: string
+    format: "MXXXXXXXXX"
+  - name: 국적
+    key: nationality
+    type: string
+    default: "대한민국"
+  - name: 생년월일
+    key: date_of_birth
+    type: date
+    format: "YYMMDD"
+  - name: 성별
+    key: sex
+    type: string
+    options: ["M", "F"]
+  - name: 발급일
+    key: issue_date
+    type: date
+    format: "YYMMDD"
+  - name: 만료일
+    key: expiry_date
+    type: date
+    format: "YYMMDD"
+  - name: MRZ1
+    key: mrz_line1
+    type: string
+    length: 44
+  - name: MRZ2
+    key: mrz_line2
+    type: string
+    length: 44
+
+# 이미지 전처리
+preprocessing:
+  resize: [1024, 1024]
+  normalize: true
+
+# 모델 설정
+model:
+  primary: "Qwen/Qwen2.5-VL-2B-Instruct"
+  alternative: "naver-clova-ix/donut-base"

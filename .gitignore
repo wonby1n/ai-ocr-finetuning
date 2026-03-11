@@ -1,0 +1,45 @@
+# 가상환경
+.venv/
+venv/
+env/
+
+# 데이터 (용량 큼)
+data/
+example_img/
+
+# 모델 체크포인트 (용량 매우 큼)
+outputs/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+dist/
+build/
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb~
+
+# 환경변수
+.env
+.env.*
+
+# 로그
+*.log
+runs/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# Claude / tldr
+.claude/
+.tldr/
+.tldrignore

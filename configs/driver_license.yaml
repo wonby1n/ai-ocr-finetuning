@@ -1,0 +1,44 @@
+# 운전면허증 OCR 설정
+document_type: driver_license
+
+# 추출할 필드
+fields:
+  - name: 이름
+    key: name
+    type: string
+  - name: 주민등록번호
+    key: resident_number
+    type: string
+    format: "XXXXXX-XXXXXXX"
+  - name: 면허번호
+    key: license_number
+    type: string
+    format: "XX-XX-XXXXXX-XX"
+  - name: 면허종류
+    key: license_type
+    type: string
+    options: ["1종보통", "1종대형", "2종보통", "2종소형", "원동기장치자전거"]
+  - name: 발급일
+    key: issue_date
+    type: date
+    format: "YYYY.MM.DD"
+  - name: 만료일
+    key: expiry_date
+    type: date
+    format: "YYYY.MM.DD"
+  - name: 주소
+    key: address
+    type: string
+  - name: 발급기관
+    key: issuing_authority
+    type: string
+
+# 이미지 전처리
+preprocessing:
+  resize: [1024, 1024]
+  normalize: true
+
+# 모델 설정
+model:
+  primary: "Qwen/Qwen2.5-VL-2B-Instruct"
+  alternative: "naver-clova-ix/donut-base"

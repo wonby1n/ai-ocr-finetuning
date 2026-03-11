@@ -1,0 +1,35 @@
+# Core
+torch>=2.1.0
+torchvision>=0.16.0
+transformers>=4.46.0
+datasets>=3.0.0
+peft>=0.13.0          # LoRA fine-tuning
+accelerate>=0.34.0
+bitsandbytes>=0.44.0  # 4-bit quantization (QLoRA)
+
+# Qwen2.5-VL
+qwen-vl-utils>=0.0.8
+
+# Donut (alternative lightweight model)
+donut-python>=1.0.7
+
+# Data generation
+Pillow>=10.0.0
+faker>=26.0.0
+opencv-python>=4.9.0
+reportlab>=4.0.0      # PDF/image generation
+
+# Training utilities
+trl>=0.11.0           # SFT Trainer
+wandb>=0.18.0         # Experiment tracking (optional)
+tensorboard>=2.18.0
+
+# Inference & post-processing
+sentencepiece>=0.2.0
+protobuf>=4.25.0
+jsonschema>=4.23.0
+
+# Dev
+jupyter>=1.1.0
+matplotlib>=3.9.0
+tqdm>=4.66.0
