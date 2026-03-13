@@ -7,14 +7,113 @@
 
 ## 목차
 
-1. [모델 선택](#모델-선택)
-2. [환경 설정](#환경-설정)
-3. [파인튜닝 파이프라인](#파인튜닝-파이프라인)
-4. [FastAPI 서버 배포](#fastapi-서버-배포)
-5. [API 사용법](#api-사용법)
-6. [추출 필드](#추출-필드)
-7. [데이터셋](#데이터셋)
-8. [프로젝트 구조](#프로젝트-구조)
+1. [How to Use (팀원용)](#how-to-use-팀원용)
+2. [모델 선택](#모델-선택)
+3. [환경 설정](#환경-설정)
+4. [파인튜닝 파이프라인](#파인튜닝-파이프라인)
+5. [FastAPI 서버 배포](#fastapi-서버-배포)
+6. [API 사용법](#api-사용법)
+7. [추출 필드](#추출-필드)
+8. [데이터셋](#데이터셋)
+9. [프로젝트 구조](#프로젝트-구조)
+
+---
+
+## How to Use (팀원용)
+
+파인튜닝된 모델은 HuggingFace Hub에 올라가 있어요.
+별도 학습 없이 바로 불러와서 쓸 수 있습니다.
+
+**모델 주소:** https://huggingface.co/wonby1n/korean-ocr-donut
+
+### 방법 1: Python에서 직접 사용
+
+```python
+from transformers import DonutProcessor, VisionEncoderDecoderModel
+from PIL import Image
+import torch
+
+# 모델 로드 (처음 실행 시 자동 다운로드)
+model = VisionEncoderDecoderModel.from_pretrained("wonby1n/korean-ocr-donut")
+processor = DonutProcessor.from_pretrained("wonby1n/korean-ocr-donut")
+
+model.eval()
+if torch.cuda.is_available():
+    model = model.cuda()
+
+# 이미지 추론
+image = Image.open("path/to/license.jpg").convert("RGB")
+pixel_values = processor(image, return_tensors="pt").pixel_values
+if torch.cuda.is_available():
+    pixel_values = pixel_values.cuda()
+
+task_prompt = "<s_driver_license>"
+decoder_input_ids = processor.tokenizer(
+    task_prompt, add_special_tokens=False, return_tensors="pt"
+).input_ids
+if torch.cuda.is_available():
+    decoder_input_ids = decoder_input_ids.cuda()
+
+outputs = model.generate(
+    pixel_values,
+    decoder_input_ids=decoder_input_ids,
+    max_length=model.decoder.config.max_position_embeddings,
+    early_stopping=True,
+    pad_token_id=processor.tokenizer.pad_token_id,
+    eos_token_id=processor.tokenizer.eos_token_id,
+    use_cache=True,
+    num_beams=1,
+    bad_words_ids=[[processor.tokenizer.unk_token_id]],
+    return_dict_in_generate=True,
+)
+
+sequence = processor.batch_decode(outputs.sequences)[0]
+sequence = sequence.replace(processor.tokenizer.eos_token, "").replace(
+    processor.tokenizer.pad_token, ""
+)
+result = processor.token2json(sequence)
+print(result)
+```
+
+### 방법 2: FastAPI 서버로 사용 (권장)
+
+```bash
+# 패키지 설치
+pip install torch transformers accelerate fastapi uvicorn[standard] python-multipart Pillow
+
+# 서버 실행
+OCR_MODEL=donut \
+DONUT_PATH=wonby1n/korean-ocr-donut \
+uvicorn server.main:app --host 0.0.0.0 --port 8000 --workers 1
+```
+
+서버 뜨면 `http://localhost:8000/docs` 에서 바로 테스트 가능
+
+```bash
+# 운전면허증 OCR
+curl -X POST http://localhost:8000/ocr/driver-license \
+    -F "file=@license.jpg"
+
+# 여권 OCR
+curl -X POST http://localhost:8000/ocr/passport \
+    -F "file=@passport.jpg"
+```
+
+### 방법 3: Python requests로 서버 호출
+
+```python
+import requests
+
+with open("license.jpg", "rb") as f:
+    response = requests.post(
+        "http://localhost:8000/ocr/driver-license",
+        files={"file": ("license.jpg", f, "image/jpeg")},
+    )
+
+data = response.json()
+print(data["data"]["name"])           # 성명
+print(data["data"]["license_number"]) # 면허번호
+```
 
 ---
 
